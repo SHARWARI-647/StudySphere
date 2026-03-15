@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-1">{{ room.name }}</h2>
+<p class="text-muted">
+  Host: {{ room.owner_name }}
+  {% if room.subject %} • {{ room.subject }}{% endif %}
+</p>
+<p class="lead small">Virtual study: timer + AI guidance, roadmap, and suggested study material.</p>
+<div class="mb-2">
+  <a href="{{ url_for('whiteboard.whiteboard_page', room=room.id) }}" class="btn btn-outline-secondary btn-sm">🖊️ Open Collaborative Whiteboard</a>
+</div>
+
+<div class="row mt-3">
+  <div class="col-lg-5">
+    <h4>Pomodoro Timer</h4>
+    <p>Focus: {{ room.pomodoro_minutes }} min • Break: {{ room.break_minutes }} min</p>
+    <div class="display-4" id="timer">00:00</div>
+    <p id="timer-mode" class="text-muted">Ready</p>
+    <button class="btn btn-success me-2" id="startBtn">Start</button>
+    <button class="btn btn-secondary" id="resetBtn">Reset</button>
+
+    <h4 class="mt-4">How it works</h4>
+    <ul>
+      <li>Click <strong>Start</strong> to begin a focus session.</li>
+      <li>The timer switches between focus and break automatically.</li>
+      <li>Use the <strong>AI guidance</strong> and <strong>roadmap</strong> below for proper study direction.</li>
+    </ul>
+  </div>
+
+  <div class="col-lg-7">
+    <h4>AI study guidance</h4>
+    <p class="text-muted small">Right guidance for your session — not just the timer.</p>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card border-success mb-2">
+          <div class="card-header py-2 bg-success text-white small">During focus</div>
+          <div class="card-body py-2 small">{{ focus_guidance | replace('\n', '<br>') | safe }}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card border-info mb-2">
+          <div class="card-header py-2 bg-info text-white small">During break</div>
+          <div class="card-body py-2 small">{{ break_guidance | replace('\n', '<br>') | safe }}</div>
+        </div>
+      </div>
+    </div>
+
+    <h4 class="mt-3">Study roadmap</h4>
+    <p class="text-muted small">A proper roadmap for {% if room.subject %}{{ room.subject }}{% else %}your subject{% endif %}.</p>
+    <div class="card mb-3">
+      <div class="card-body small">{{ roadmap | replace('\n', '<br>') | safe }}</div>
+    </div>
+
+    <h4>Suggested study material (video lectures)</h4>
+    <p class="text-muted small">Use these to reinforce your study sessions.</p>
+    <ul class="list-group list-group-flush">
+      {% for v in suggested_videos %}
+      <li class="list-group-item d-flex justify-content-between align-items-start">
+        <div>
+          <a href="{{ v.url }}" target="_blank" rel="noopener noreferrer" class="fw-medium">{{ v.title }}</a>
+          {% if v.description %}<br><small class="text-muted">{{ v.description }}</small>{% endif %}
+        </div>
+        <a href="{{ v.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">Watch</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<script>
+  const focusMinutes = {{ room.pomodoro_minutes }};
+  const breakMinutes = {{ room.break_minutes }};
+  let mode = 'focus';
+  let remaining = focusMinutes * 60;
+  let intervalId = null;
+
+  function render() {
+    const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const s = String(remaining % 60).padStart(2, '0');
+    document.getElementById('timer').innerText = m + ':' + s;
+    document.getElementById('timer-mode').innerText = mode === 'focus' ? 'Focus session' : 'Break';
+  }
+
+  function tick() {
+    if (remaining <= 0) {
+      if (mode === 'focus') {
+        mode = 'break';
+        remaining = breakMinutes * 60;
+        alert('Focus session complete! Time for a break.');
+      } else {
+        mode = 'focus';
+        remaining = focusMinutes * 60;
+        alert('Break over! Back to focus.');
+      }
+    } else {
+      remaining -= 1;
+    }
+    render();
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    if (intervalId) return;
+    render();
+    intervalId = setInterval(tick, 1000);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+    mode = 'focus';
+    remaining = focusMinutes * 60;
+    render();
+  });
+
+  render();
+</script>
+{% endblock %}

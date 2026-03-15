@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Discussion Forum</h2>
+  <form class="d-flex" method="get">
+    <input class="form-control me-2" type="search" name="q" placeholder="Search discussions" value="{{ request.args.q }}">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+  </form>
+</div>
+
+<div class="row">
+  <div class="col-md-7">
+    {% if discussions %}
+    <div class="list-group">
+      {% for d in discussions %}
+      <a href="{{ url_for('discussions.discussion_detail', discussion_id=d.id) }}" class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+          <h5 class="mb-1">{{ d.title }}</h5>
+          <small>{{ d.created_at }}</small>
+        </div>
+        <p class="mb-1 text-truncate">{{ d.body }}</p>
+        <small>By {{ d.author_name }}{% if d.subject_name %} • {{ d.subject_name }}{% endif %}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>No discussions yet.</p>
+    {% endif %}
+  </div>
+  <div class="col-md-5">
+    <h4>Start a discussion</h4>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" name="title" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Subject</label>
+        <input type="text" name="subject" class="form-control">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Message</label>
+        <textarea name="body" class="form-control" rows="4" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Post Discussion</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

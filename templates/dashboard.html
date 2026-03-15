@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+  <div>
+    <div class="section-label mb-1">Welcome back</div>
+    <h2 class="mb-0">Hi, {{ user.name }} 👋</h2>
+  </div>
+  <div class="hero-pill">
+    <span class="ai-chip"></span>
+    <span>AI tools ready for your next session</span>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-3 mb-3">
+    <div class="card card-ss h-100">
+      <div class="card-body">
+        <div class="section-label mb-1">Community</div>
+        <h5 class="card-title">Doubts</h5>
+        <p class="card-text small text-muted">Ask and answer academic doubts with peers.</p>
+        <a href="{{ url_for('doubts.list_doubts') }}" class="btn btn-ss-outline btn-sm">View doubts</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card card-ss h-100 highlight">
+      <div class="card-body">
+        <div class="section-label mb-1">AI workspace</div>
+        <h5 class="card-title">Notes & AI</h5>
+        <p class="card-text small text-muted">Upload notes, get AI summaries and auto quizzes.</p>
+        <a href="{{ url_for('notes.notes_library') }}" class="btn btn-ss-primary btn-sm">Open notes</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card card-ss h-100">
+      <div class="card-body">
+        <div class="section-label mb-1">Discussions</div>
+        <h5 class="card-title">Forum</h5>
+        <p class="card-text small text-muted">Join subject-based discussions and threads.</p>
+        <a href="{{ url_for('discussions.discussions_home') }}" class="btn btn-ss-outline btn-sm">Go to forum</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card card-ss h-100">
+      <div class="card-body">
+        <div class="section-label mb-1">Collaboration</div>
+        <h5 class="card-title">Study Groups</h5>
+        <p class="card-text small text-muted">Collaborate in private study groups with chat.</p>
+        <a href="{{ url_for('groups.groups_home') }}" class="btn btn-ss-outline btn-sm">View groups</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-3">
+  <div class="col-md-4 mb-3">
+    <div class="card card-ss h-100">
+      <div class="card-body">
+        <div class="section-label mb-1">Focus</div>
+        <h5 class="card-title">Pomodoro Rooms</h5>
+        <p class="card-text small text-muted">Time-box your sessions with virtual focus rooms.</p>
+        <a href="{{ url_for('pomodoro.rooms_home') }}" class="btn btn-ss-outline btn-sm">Enter room</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card card-ss h-100">
+      <div class="card-body">
+        <div class="section-label mb-1">Reputation</div>
+        <h5 class="card-title">Leaderboard</h5>
+        <p class="card-text small text-muted">See top contributors powered by points and accepted answers.</p>
+        <a href="{{ url_for('leaderboard.show_leaderboard') }}" class="btn btn-ss-outline btn-sm">View leaderboard</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card card-ss h-100">
+      <div class="card-body">
+        <div class="section-label mb-1">Matching</div>
+        <h5 class="card-title">Study Partners</h5>
+        <p class="card-text small text-muted">Find partners by subjects, semester, and reputation.</p>
+        <a href="{{ url_for('matching.smart_matching') }}" class="btn btn-ss-outline btn-sm">Find matches</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

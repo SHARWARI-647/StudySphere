@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .leaderboard-item { transition: transform 0.2s; }
+    .leaderboard-item:hover { transform: translateY(-2px); }
+    .rank-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    .rank-1 { background: linear-gradient(45deg, #ffd700, #ffed4e); color: #000; }
+    .rank-2 { background: linear-gradient(45deg, #c0c0c0, #e8e8e8); color: #000; }
+    .rank-3 { background: linear-gradient(45deg, #cd7f32, #d4a574); color: #fff; }
+    .rank-other { background-color: #6c757d; color: white; }
+</style>
+
+<div class="text-center mb-5">
+    <h2><i class="fas fa-trophy"></i> Knowledge Leaderboard</h2>
+    <p class="text-muted">Top contributors in StudySphere — earn coins by asking doubts, answering, and sharing notes.</p>
+</div>
+
+<!-- Top 3 Podium -->
+{% if leaderboard %}
+<div class="row mb-5">
+    {% for u in leaderboard[:3] %}
+    <div class="col-md-4 mb-3">
+        <div class="card text-center leaderboard-item h-100">
+            <div class="card-body">
+                <div class="rank-badge rank-{{ loop.index }} mx-auto mb-3">{{ loop.index }}</div>
+                <h5 class="card-title">{{ u.name }}</h5>
+                <div class="mb-2">
+                    <i class="fas fa-coins text-warning"></i>
+                    <span class="h4 text-warning">{{ u.coins }}</span>
+                    <small class="text-muted"> coins</small>
+                </div>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="small text-muted">Doubts</div>
+                        <div class="fw-bold">{{ u.doubts_asked }}</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="small text-muted">Answers</div>
+                        <div class="fw-bold">{{ u.answers_given }}</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="small text-muted">Notes</div>
+                        <div class="fw-bold">{{ u.notes_uploaded }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Full Leaderboard -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Complete Rankings</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if leaderboard %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Coins</th>
+                        <th>Doubts Asked</th>
+                        <th>Answers Given</th>
+                        <th>Notes Uploaded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in leaderboard %}
+                    <tr class="{% if current_user.is_authenticated and u.name == current_user.name %}table-primary{% endif %}">
+                        <td>
+                            {% if loop.index <= 3 %}
+                                <span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span>
+                            {% else %}
+                                <span class="rank-badge rank-other">{{ loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ u.name }}</strong>
+                            {% if current_user.is_authenticated and u.name == current_user.name %}
+                                <small class="text-primary">(You)</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="fas fa-coins text-warning"></i> {{ u.coins }}
+                        </td>
+                        <td>{{ u.doubts_asked }}</td>
+                        <td>{{ u.answers_given }}</td>
+                        <td>{{ u.notes_uploaded }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+            <h5>No rankings yet</h5>
+            <p class="text-muted">Start contributing to appear on the leaderboard!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- How to Earn Coins -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-coins"></i> How to Earn Knowledge Coins</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+                <h6>Ask Doubt</h6>
+                <p class="small text-muted">Post a question</p>
+                <span class="badge bg-primary">+2 coins</span>
+            </div>
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-reply fa-2x text-success mb-2"></i>
+                <h6>Answer Doubt</h6>
+                <p class="small text-muted">Help others</p>
+                <span class="badge bg-success">+5 coins</span>
+            </div>
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-upload fa-2x text-info mb-2"></i>
+                <h6>Upload Notes</h6>
+                <p class="small text-muted">Share knowledge</p>
+                <span class="badge bg-info">+3 coins</span>
+            </div>
+            <div class="col-md-3 text-center mb-3">
+                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                <h6>Ratings & Activity</h6>
+                <p class="small text-muted">Engage on the platform</p>
+                <span class="badge bg-warning">varies</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

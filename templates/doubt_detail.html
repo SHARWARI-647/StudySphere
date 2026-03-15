@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-1">{{ doubt.title }}</h2>
+<p class="text-muted">By {{ doubt.author_name }} {% if doubt.subject_name %} • {{ doubt.subject_name }}{% endif %}</p>
+<p>{{ doubt.body }}</p>
+
+<div class="card bg-light mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-robot"></i> AI Doubt Solver</span>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="aiHintBtn">Get instant hint & explanation</button>
+  </div>
+  <div class="card-body" id="aiHintContent" style="display:none;">
+    <div id="aiHintLoading" class="text-muted">Loading...</div>
+    <div id="aiHintResult" style="display:none;">
+      <p class="mb-1"><strong>Hint:</strong> <span id="aiHintText"></span></p>
+      <div class="mb-2"><strong>Step-by-step:</strong><div id="aiExplanation" class="mt-1"></div></div>
+      <div id="aiRefs" class="small"></div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('aiHintBtn').addEventListener('click', function() {
+  var content = document.getElementById('aiHintContent');
+  var loading = document.getElementById('aiHintLoading');
+  var result = document.getElementById('aiHintResult');
+  content.style.display = 'block';
+  loading.style.display = 'block';
+  result.style.display = 'none';
+  fetch('{{ url_for("doubts.doubt_ai_hint", doubt_id=doubt.id) }}')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      loading.style.display = 'none';
+      result.style.display = 'block';
+      document.getElementById('aiHintText').textContent = data.hint || '';
+      document.getElementById('aiExplanation').innerHTML = (data.explanation || '').replace(/\n/g, '<br>');
+      var refs = document.getElementById('aiRefs');
+      refs.innerHTML = '';
+      if (data.references && data.references.length) {
+        refs.innerHTML = '<strong>References:</strong> ';
+        data.references.forEach(function(r) {
+          var a = document.createElement('a');
+          a.href = r.url || '#';
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = r.title || 'Link';
+          a.className = 'me-2';
+          refs.appendChild(a);
+        });
+      }
+    })
+    .catch(function() {
+      loading.textContent = 'Could not load AI hint. Try again.';
+      loading.style.display = 'block';
+      result.style.display = 'none';
+    });
+});
+</script>
+<hr>
+
+<h4>Answers</h4>
+{% if answers %}
+  {% for a in answers %}
+  <div class="card mb-2 {% if a.is_best %}border-success{% endif %}">
+    <div class="card-body">
+      <p class="card-text">{{ a.body }}</p>
+      <small class="text-muted">By {{ a.author_name }} • {{ a.created_at }} • Upvotes: {{ a.upvotes }}</small>
+      <div class="mt-2">
+        <form action="{{ url_for('doubts.answer_upvote', answer_id=a.id) }}" method="post" class="d-inline">
+          <button type="submit" class="btn btn-sm btn-outline-primary">Upvote</button>
+        </form>
+        {% if doubt.user_id == current_user.id %}
+        <form action="{{ url_for('doubts.answer_mark_best', answer_id=a.id) }}" method="post" class="d-inline">
+          <button type="submit" class="btn btn-sm btn-outline-success">Mark Best</button>
+        </form>
+        {% endif %}
+        {% if a.is_best %}
+        <span class="badge bg-success ms-2">Best Answer</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<p>No answers yet. Be the first to help!</p>
+{% endif %}
+
+<hr>
+<h4>Your Answer</h4>
+<form method="post">
+  <div class="mb-3">
+    <textarea name="body" class="form-control" rows="4" required></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Submit Answer</button>
+</form>
+{% endblock %}
+

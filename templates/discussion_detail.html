@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-1">{{ discussion.title }}</h2>
+<p class="text-muted">
+  By {{ discussion.author_name }}
+  {% if discussion.subject_name %} • {{ discussion.subject_name }}{% endif %}
+  • {{ discussion.created_at }}
+</p>
+<p>{{ discussion.body }}</p>
+<hr>
+
+<h4>Replies</h4>
+{% if replies %}
+  <ul class="list-group mb-3">
+    {% for r in replies %}
+    <li class="list-group-item">
+      <strong>{{ r.author_name }}</strong>
+      <small class="text-muted">{{ r.created_at }}</small>
+      <p class="mb-0">{{ r.body }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+<p>No replies yet. Join the conversation!</p>
+{% endif %}
+
+<h4>Add a reply</h4>
+<form method="post">
+  <div class="mb-3">
+    <textarea name="body" class="form-control" rows="3" required></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Reply</button>
+</form>
+{% endblock %}
+

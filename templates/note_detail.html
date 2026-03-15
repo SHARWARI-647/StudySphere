@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-1">{{ note.title }}</h2>
+<p class="text-muted">
+  By {{ note.author_name }}
+  {% if note.subject_name %} • {{ note.subject_name }}{% endif %}
+  {% if note.semester %} • Sem {{ note.semester }}{% endif %}
+</p>
+
+<a href="{{ url_for('notes.download_note', note_id=note.id) }}" class="btn btn-outline-primary mb-3">Download</a>
+{% if note.user_id == current_user.id %}
+<form method="post" action="{{ url_for('notes.delete_note', note_id=note.id) }}" class="d-inline mb-3" onsubmit="return confirm('Delete this note? This cannot be undone.');">
+  <button type="submit" class="btn btn-outline-danger">Delete note</button>
+</form>
+{% endif %}
+
+<div class="mb-3">
+  <form method="post" class="d-inline">
+    <input type="hidden" name="action" value="summarize">
+    <button type="submit" class="btn btn-sm btn-outline-success">Generate Notes Summary</button>
+  </form>
+  <form method="post" class="d-inline ms-2">
+    <input type="hidden" name="action" value="quiz">
+    <button type="submit" class="btn btn-sm btn-outline-info">Generate Quiz from Notes</button>
+  </form>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <h4>AI Summary</h4>
+    {% if summary %}
+      <p>{{ summary }}</p>
+    {% else %}
+      <p class="text-muted">No summary generated yet.</p>
+    {% endif %}
+
+    <h4 class="mt-4">Quiz from this note</h4>
+    <p class="text-muted small">Type your answer and click &quot;Get AI suggestion&quot; for feedback.</p>
+    {% if quiz %}
+      <ol class="quiz-list">
+        {% for q in quiz %}
+        <li class="mb-3 p-3 border rounded">
+          <strong>{{ q.question }}</strong>
+          <div class="input-group mt-2">
+            <input type="text" class="form-control quiz-answer" placeholder="Your answer" data-question="{{ q.question }}" data-answer="{{ q.answer }}">
+            <button type="button" class="btn btn-outline-primary btn-suggest" data-note-id="{{ note.id }}">Get AI suggestion</button>
+          </div>
+          <div class="quiz-feedback mt-2 small" style="display:none;"></div>
+          <small class="text-muted d-block mt-1">Correct answer (reveal): <span class="correct-answer text-muted">{{ q.answer }}</span></small>
+        </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="text-muted">No quiz generated yet. Click &quot;Generate Quiz from Notes&quot; above.</p>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6">
+    <h4>Rate this note</h4>
+    <form method="post">
+      <input type="hidden" name="action" value="feedback">
+      <div class="mb-3">
+        <select name="rating" class="form-select">
+          <option value="">Select rating</option>
+          {% for i in range(1,6) %}
+          <option value="{{ i }}">{{ i }} star{{ 's' if i>1 }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <textarea name="comment" class="form-control" rows="3" placeholder="Optional comment"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Submit Feedback</button>
+    </form>
+
+    <h4 class="mt-4">Ratings</h4>
+    {% if ratings %}
+      <ul class="list-group mb-3">
+        {% for r in ratings %}
+        <li class="list-group-item">
+          {{ r.rating }}★ by {{ r.user_name }} on {{ r.created_at }}
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No ratings yet.</p>
+    {% endif %}
+
+    <h4>Comments</h4>
+    {% if comments %}
+      <ul class="list-group">
+        {% for c in comments %}
+        <li class="list-group-item">
+          <strong>{{ c.user_name }}</strong> <small class="text-muted">{{ c.created_at }}</small>
+          <p class="mb-0">{{ c.body }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No comments yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if quiz %}
+<script>
+document.querySelectorAll('.btn-suggest').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var li = this.closest('li');
+    var input = li.querySelector('.quiz-answer');
+    var feedbackEl = li.querySelector('.quiz-feedback');
+    var noteId = this.getAttribute('data-note-id');
+    var question = input.getAttribute('data-question');
+    var correctAnswer = input.getAttribute('data-answer');
+    var userAnswer = input.value;
+
+    feedbackEl.style.display = 'block';
+    feedbackEl.innerHTML = '<span class="text-muted">Checking...</span>';
+    feedbackEl.classList.remove('alert-success', 'alert-warning', 'alert-info');
+
+    fetch('{{ url_for("notes.quiz_suggest_answer") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        question: question,
+        user_answer: userAnswer,
+        correct_answer: correctAnswer,
+        note_id: noteId ? parseInt(noteId, 10) : null
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      feedbackEl.classList.add(data.correct ? 'alert-success' : 'alert-warning');
+      feedbackEl.innerHTML = '<strong>' + (data.correct ? 'Correct!' : 'Feedback') + '</strong> ' + (data.message || '');
+      if (data.hint) feedbackEl.innerHTML += '<br><em>Hint: ' + data.hint + '</em>';
+    })
+    .catch(function() {
+      feedbackEl.classList.add('alert-info');
+      feedbackEl.innerHTML = 'Could not get AI suggestion. Try again.';
+    });
+  });
+});
+</script>
+{% endif %}
+{% endblock %}
+

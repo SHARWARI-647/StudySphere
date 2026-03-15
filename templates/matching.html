@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-2">🤝 Smart Peer Matching</h2>
+
+<!-- What this feature does -->
+<div class="card bg-light border-0 mb-4">
+  <div class="card-body">
+    <h5 class="card-title">What is this?</h5>
+    <p class="card-text mb-2">
+      <strong>Find study partners</strong> who are interested in the <strong>same subject or topic</strong> as you.
+      Use the search below to pick a subject (e.g. Programming, Mathematics). You will see students who have
+      <strong>uploaded notes</strong> or <strong>asked doubts</strong> in that topic. Matches also consider
+      your branch, semester, and similar activity level so you can form study groups or join Study Rooms together.
+    </p>
+    <ul class="mb-0 small text-muted">
+      <li><strong>Search by subject</strong> → we show peers who study that topic.</li>
+      <li><strong>Same branch / semester</strong> → better chance they have the same syllabus.</li>
+      <li><strong>Similar skill level</strong> → based on coins/points (beginner / intermediate / advanced).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Your profile (used for matching) -->
+<p class="text-muted small mb-2">
+  <strong>Your profile (used for matching):</strong>
+  {% if profile and (profile.branch or profile.semester) %}
+    Branch: {{ profile.branch or 'Not set' }} • Semester: {{ profile.semester or 'Not set' }}
+  {% else %}
+    Branch/Semester not set — set them in your profile for better matches.
+  {% endif %}
+</p>
+
+<!-- Search by subject -->
+<div class="card mb-4">
+  <div class="card-header">
+    <strong>Search by subject / topic</strong>
+  </div>
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small mb-1">Choose a subject to find partners studying the same topic</label>
+        <select name="subject" class="form-select form-select-lg">
+          <option value="">— Show all (any topic) —</option>
+          {% for s in subjects %}
+          <option value="{{ s }}" {% if selected_subject == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Find study partners</button>
+      </div>
+    </form>
+    {% if selected_subject %}
+    <p class="small text-success mt-2 mb-0">Showing partners interested in <strong>{{ selected_subject }}</strong></p>
+    {% else %}
+    <p class="small text-muted mt-2 mb-0">Select a subject above to see students who study that topic.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Results -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Study partners</strong>
+    {% if matches %}<span class="badge bg-secondary">{{ matches|length }} found</span>{% endif %}
+  </div>
+  <div class="card-body p-0">
+    {% if matches %}
+    <div class="list-group list-group-flush">
+      {% for m in matches %}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="mb-1">{{ m.name }}</h5>
+            <small class="text-muted">Branch: {{ m.branch or '—' }} • Semester: {{ m.semester or '—' }}</small>
+            {% if m.reasons %}
+            <div class="mt-2">
+              {% for r in m.reasons %}
+              <span class="badge bg-success me-1">{{ r }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <span class="badge bg-primary rounded-pill">{{ m.points or 0 }} pts</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <p class="mb-1">No matching students found.</p>
+      <p class="small mb-0">Try selecting a different subject, or add Branch/Semester in your profile. More users will appear as they upload notes or ask doubts in topics.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Ask a Doubt</h2>
+<p class="text-muted">Organize by topic: Programming, Data Structures, Mathematics, Electronics, AI/ML.</p>
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    <input type="text" name="title" class="form-control" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Topic / Subject</label>
+    <select name="subject" class="form-select" id="subjectSelect">
+      <option value="">-- Select topic --</option>
+      {% for t in topics %}
+      <option value="{{ t }}">{{ t }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="subject_other" class="form-control mt-2" id="subjectOther" placeholder="If Other, type your topic" style="display:none;">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Describe your doubt</label>
+    <textarea name="body" class="form-control" rows="5" required></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Post Doubt</button>
+</form>
+<script>
+document.getElementById('subjectSelect').addEventListener('change', function() {
+  document.getElementById('subjectOther').style.display = this.value === 'Other' ? 'block' : 'none';
+});
+</script>
+{% endblock %}
+
