@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Discussion Forum</h2>
+
+<a href="{{ url_for('forum.ask_doubt') }}" class="btn btn-primary mb-3">
+Ask a Doubt
+</a>
+
+{% for q in questions %}
+
+<div class="card mb-3">
+
+<div class="card-body">
+
+<h5>{{ q.title }}</h5>
+
+<span class="badge bg-secondary">
+{{ q.subject }}
+</span>
+
+<p class="mt-2">
+{{ q.body }}
+</p>
+
+<small class="text-muted">
+Posted on {{ q.created_at }}
+</small>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,68 +1,241 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="theme-light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>StudySphere</title>
+
+    <!-- Fonts + Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Custom Styles -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-ss mb-4">
-      <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
-          <span>StudySphere</span>
-          <span class="badge badge-ai">AI-powered</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav me-auto">
-            {% if current_user.is_authenticated %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.dashboard') }}">Dashboard</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('doubts.list_doubts') }}">Doubts</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('notes.notes_library') }}">Notes</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('discussions.discussions_home') }}">Discussions</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('groups.groups_home') }}">Study Groups</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('pomodoro.rooms_home') }}">Study Rooms</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('leaderboard.show_leaderboard') }}">Leaderboard</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('matching.smart_matching') }}">Matching</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('whiteboard.whiteboard_page') }}">Whiteboard</a></li>
-            {% endif %}
-          </ul>
-          <ul class="navbar-nav">
-            {% if current_user.is_authenticated %}
-            <li class="nav-item"><span class="navbar-text me-2">Hi, {{ current_user.name }}</span></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a></li>
-            {% else %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
-            {% endif %}
-          </ul>
+    <div class="app-layout">
+      {% if current_user.is_authenticated %}
+      <!-- Sidebar -->
+      <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between px-3 py-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="brand-dot"></div>
+            <span class="brand-name">StudySphere</span>
+          </div>
+          <button class="btn btn-sm btn-icon btn-sidebar-close d-lg-none" id="sidebarCloseBtn" aria-label="Close sidebar">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
-      </div>
-    </nav>
 
-    <div class="container">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-      <div class="mt-2">
-        {% for category, message in messages %}
-        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        {% endfor %}
-      </div>
+        <nav class="sidebar-nav">
+          <div class="sidebar-section">
+            <div class="sidebar-section-title">Quick links</div>
+            <a class="sidebar-link {% if request.path.startswith(url_for('auth.dashboard')) %}active{% endif %}" href="{{ url_for('auth.dashboard') }}">
+              <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a class="sidebar-link {% if request.path.startswith(url_for('discussions.discussions_home')) %}active{% endif %}" href="{{ url_for('discussions.discussions_home') }}">
+              <i class="fas fa-comments"></i> Discussion Forum
+            </a>
+            <a class="sidebar-link {% if request.path.startswith(url_for('notes.notes_library')) %}active{% endif %}" href="{{ url_for('notes.notes_library') }}">
+              <i class="fas fa-book"></i> Notes
+            </a>
+            <a class="sidebar-link {% if request.path.startswith(url_for('whiteboard.whiteboard_page')) %}active{% endif %}" href="{{ url_for('whiteboard.whiteboard_page') }}">
+              <i class="fas fa-chalkboard"></i> Virtual Classroom
+            </a>
+            <a class="sidebar-link {% if request.path.startswith(url_for('leaderboard.show_leaderboard')) %}active{% endif %}" href="{{ url_for('leaderboard.show_leaderboard') }}">
+              <i class="fas fa-trophy"></i> Leaderboard
+            </a>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-section-title">Community</div>
+            <a class="sidebar-link {% if request.path.startswith(url_for('doubts.list_doubts')) %}active{% endif %}" href="{{ url_for('doubts.list_doubts') }}">
+              <i class="fas fa-question-circle"></i> Doubts
+            </a>
+            <a class="sidebar-link {% if request.path.startswith(url_for('groups.groups_home')) %}active{% endif %}" href="{{ url_for('groups.groups_home') }}">
+              <i class="fas fa-users"></i> Study Groups
+            </a>
+            <a class="sidebar-link {% if request.path.startswith(url_for('matching.smart_matching')) %}active{% endif %}" href="{{ url_for('matching.smart_matching') }}">
+              <i class="fas fa-handshake"></i> Matching
+            </a>
+          </div>
+
+          <div class="sidebar-section mt-auto">
+            <div class="sidebar-section-title">Account</div>
+            <a class="sidebar-link" href="#">
+              <i class="fas fa-user-circle"></i> Profile
+            </a>
+            <a class="sidebar-link" href="{{ url_for('auth.logout') }}">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+          </div>
+        </nav>
+      </aside>
       {% endif %}
-      {% endwith %}
 
-      {% block content %}{% endblock %}
+      <!-- Main content -->
+      <div class="app-main" id="appMain">
+        <header class="topbar shadow-sm">
+          <div class="topbar-left d-flex align-items-center gap-3">
+            <button class="btn btn-icon btn-light d-lg-none" id="sidebarToggle" aria-label="Toggle menu">
+              <i class="fas fa-bars"></i>
+            </button>
+            <form class="topbar-search flex-grow-1" action="" method="get">
+              <div class="input-group">
+                <span class="input-group-text" id="search-addon"><i class="fas fa-search"></i></span>
+                <input type="search" class="form-control" name="q" placeholder="Search..." aria-label="Search" aria-describedby="search-addon">
+              </div>
+            </form>
+          </div>
+
+          <div class="topbar-right d-flex align-items-center gap-2">
+            <button class="btn btn-icon btn-light" id="darkModeToggle" aria-label="Toggle dark mode">
+              <i class="fas fa-moon"></i>
+            </button>
+
+            {% if current_user.is_authenticated %}
+            <div class="dropdown">
+              <button class="btn btn-icon btn-light" id="notificationsMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="badge badge-pill badge-notify">3</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="notificationsMenu">
+                <li><h6 class="dropdown-header">Notifications</h6></li>
+                <li><a class="dropdown-item" href="#">New comment on your discussion</a></li>
+                <li><a class="dropdown-item" href="#">AI summary ready</a></li>
+                <li><a class="dropdown-item" href="#">You earned 15 reputation points</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-center small text-muted" href="#">View all notifications</a></li>
+              </ul>
+            </div>
+
+            <div class="dropdown">
+              <button class="btn btn-icon btn-light" id="profileMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                <img src="https://ui-avatars.com/api/?name={{ current_user.name|urlencode }}&background=2563EB&color=ffffff&rounded=true" class="avatar-sm" alt="Profile">
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="profileMenu">
+                <li><h6 class="dropdown-header">{{ current_user.name }}</h6></li>
+                <li><a class="dropdown-item" href="#">View profile</a></li>
+                <li><a class="dropdown-item" href="#">Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+              </ul>
+            </div>
+            {% else %}
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('auth.login') }}">Login</a>
+            <a class="btn btn-sm btn-primary" href="{{ url_for('auth.register') }}">Sign up</a>
+            {% endif %}
+          </div>
+        </header>
+
+        <main class="app-content p-4">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+          {% for category, message in messages %}
+          <div class="toast align-items-center text-bg-{{ category }} border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+              <div class="toast-body">{{ message }}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+          {% endfor %}
+          {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+        </main>
+
+        <!-- Floating AI chatbot -->
+        {% if current_user.is_authenticated %}
+        <div class="ai-chatbot" id="aiChatbot">
+          <button class="btn btn-primary btn-chatbot" id="aiChatOpen">
+            <i class="fas fa-robot"></i> AI Study Help
+          </button>
+          <div class="ai-chat-window shadow-sm" id="aiChatWindow" aria-hidden="true">
+            <div class="ai-chat-header d-flex align-items-center justify-content-between px-3 py-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-robot"></i>
+                <span>StudySphere AI</span>
+              </div>
+              <button class="btn btn-sm btn-icon" id="aiChatClose" aria-label="Close chat"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="ai-chat-body" id="aiChatBody">
+              <div class="ai-chat-message ai-chat-message--bot">Hi! Ask me questions about your notes, doubts, or study plan.</div>
+            </div>
+            <div class="ai-chat-footer p-3">
+              <div class="input-group">
+                <input type="text" class="form-control" id="aiChatInput" placeholder="Type a question...">
+                <button class="btn btn-primary" id="aiChatSend"><i class="fas fa-paper-plane"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Sidebar toggle
+      const sidebar = document.getElementById('appSidebar');
+      const appMain = document.getElementById('appMain');
+      const toggleBtn = document.getElementById('sidebarToggle');
+      const closeBtn = document.getElementById('sidebarCloseBtn');
+
+      const toggleSidebar = () => {
+        sidebar.classList.toggle('collapsed');
+      };
+
+      toggleBtn?.addEventListener('click', toggleSidebar);
+      closeBtn?.addEventListener('click', toggleSidebar);
+
+      // Dark mode toggle
+      const htmlEl = document.documentElement;
+      const darkToggle = document.getElementById('darkModeToggle');
+      const savedTheme = localStorage.getItem('studySphereTheme');
+
+      if (savedTheme) {
+        const isDarkMode = savedTheme === 'dark';
+        htmlEl.classList.toggle('theme-dark', isDarkMode);
+        htmlEl.classList.toggle('theme-light', !isDarkMode);
+        darkToggle.querySelector('i').classList.toggle('fa-sun', isDarkMode);
+        darkToggle.querySelector('i').classList.toggle('fa-moon', !isDarkMode);
+      }
+
+      darkToggle?.addEventListener('click', () => {
+        const isDark = htmlEl.classList.toggle('theme-dark');
+        htmlEl.classList.toggle('theme-light', !isDark);
+        localStorage.setItem('studySphereTheme', isDark ? 'dark' : 'light');
+        darkToggle.querySelector('i').classList.toggle('fa-sun', isDark);
+        darkToggle.querySelector('i').classList.toggle('fa-moon', !isDark);
+      });
+
+      // AI Chatbot toggle
+      const aiOpen = document.getElementById('aiChatOpen');
+      const aiClose = document.getElementById('aiChatClose');
+      const aiWindow = document.getElementById('aiChatWindow');
+
+      aiOpen?.addEventListener('click', () => {
+        aiWindow.setAttribute('aria-hidden', 'false');
+        aiWindow.classList.add('active');
+      });
+      aiClose?.addEventListener('click', () => {
+        aiWindow.setAttribute('aria-hidden', 'true');
+        aiWindow.classList.remove('active');
+      });
+
+      // Toast animations
+      document.querySelectorAll('.toast').forEach((toastEl) => {
+        const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+        toast.show();
+      });
+    </script>
   </body>
-  </html>
+</html>
 

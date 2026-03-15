@@ -1,10 +1,30 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+import os
+import uuid
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_from_directory
 from flask_login import login_required, current_user
 
+from config import config
 from models.user_model import get_db_connection
 
 
 groups_bp = Blueprint("groups", __name__)
+
+
+def _allowed_image(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in config.ALLOWED_IMAGE_EXTENSIONS
+
+
+def _save_group_image(file):
+    if not file or not file.filename:
+        return None
+    if not _allowed_image(file.filename):
+        return None
+    os.makedirs(config.GROUPS_UPLOAD_FOLDER, exist_ok=True)
+    ext = file.filename.rsplit(".", 1)[1].lower()
+    name = f"msg_{uuid.uuid4().hex[:12]}.{ext}"
+    path = os.path.join(config.GROUPS_UPLOAD_FOLDER, name)
+    file.save(path)
+    return name
 
 
 @groups_bp.route("/", methods=["GET", "POST"])
@@ -77,14 +97,16 @@ def group_detail(group_id: int):
     cur = conn.cursor(dictionary=True)
 
     if request.method == "POST":
-        body = request.form.get("body")
-        if body:
+        body = request.form.get("body", "").strip()
+        image_file = request.files.get("image")
+        image_path = _save_group_image(image_file)
+        if body or image_path:
             cur.execute(
                 """
-                INSERT INTO messages (group_id, user_id, body)
-                VALUES (%s, %s, %s)
+                INSERT INTO messages (group_id, user_id, body, image_path)
+                VALUES (%s, %s, %s, %s)
                 """,
-                (group_id, current_user.id, body),
+                (group_id, current_user.id, body or "", image_path),
             )
             conn.commit()
 
@@ -131,4 +153,11 @@ def group_detail(group_id: int):
         messages=messages,
         members=members,
     )
+
+
+@groups_bp.route("/uploads/<path:filename>")
+@login_required
+def serve_image(filename):
+    """Serve uploaded group message images."""
+    return send_from_directory(config.GROUPS_UPLOAD_FOLDER, filename)
 

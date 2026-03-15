@@ -23,9 +23,9 @@ def _get_openai_client():
     """Return OpenAI client if API key is set, else None."""
     try:
         from config import config
-        if getattr(config, "OPENAI_API_KEY", "").strip():
+        if getattr(config, "GEMINI_API_KEY", "").strip():
             from openai import OpenAI
-            return OpenAI(api_key=config.OPENAI_API_KEY)
+            return OpenAI(api_key=config.GEMINI_API_KEY)
     except Exception:
         pass
     return None
@@ -384,6 +384,31 @@ def get_ai_doubt_hint(title: str, body: str, subject: Optional[str] = None) -> D
     # Fallback: no AI
     return {
         "hint": "Check your course notes or search for: " + (title or body)[:80],
-        "explanation": "Enable AI (set OPENAI_API_KEY) for step-by-step explanation.",
+        "explanation": "Enable AI (set GEMINI_API_KEY) for step-by-step explanation.",
         "references": [{"title": "Search", "url": "https://www.google.com/search?q=" + (title or body).replace(" ", "+")[:50]}],
     }
+
+
+def get_ai_doubt_answer(title: str, body: str, subject: Optional[str] = None) -> str:
+    """
+    AI answer to solve the doubt: full solution text suitable for posting as an answer.
+    """
+    client = _get_openai_client()
+    if client and (title or body):
+        try:
+            prompt = f"Question: {title}\n\nDescription: {body[:2000]}"
+            if subject:
+                prompt += f"\nSubject: {subject}"
+            r = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": "You are a tutor. Write a clear, complete answer to solve the student's doubt. Use plain text, step-by-step if needed. Keep it concise but full enough to resolve the doubt. Do not include meta text like 'Hope this helps' at the end."},
+                    {"role": "user", "content": prompt},
+                ],
+                max_tokens=600,
+            )
+            if r.choices and r.choices[0].message.content:
+                return r.choices[0].message.content.strip()
+        except Exception:
+            pass
+    return "Set GEMINI_API_KEY for AI-generated answers. Meanwhile, check your notes or wait for peer answers."

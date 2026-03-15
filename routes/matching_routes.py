@@ -109,7 +109,7 @@ def smart_matching():
     cur.execute(
         "SELECT DISTINCT name FROM subjects WHERE name IS NOT NULL AND name != '' ORDER BY name"
     )
-    db_subjects = [row[0] for row in cur.fetchall()]
+    db_subjects = [row["name"] for row in cur.fetchall() if row["name"]]
     all_subjects = list(dict.fromkeys(DOUBT_TOPICS + [s for s in db_subjects if s not in DOUBT_TOPICS]))
 
     cur.close()

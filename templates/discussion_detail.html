@@ -1,35 +1,108 @@
 {% extends "base.html" %}
 {% block content %}
-<h2 class="mb-1">{{ discussion.title }}</h2>
-<p class="text-muted">
-  By {{ discussion.author_name }}
-  {% if discussion.subject_name %} • {{ discussion.subject_name }}{% endif %}
-  • {{ discussion.created_at }}
-</p>
-<p>{{ discussion.body }}</p>
-<hr>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+  <div class="flex-grow-1">
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <h2 class="mb-0">{{ discussion.title }}</h2>
+      {% if discussion.subject_name %}
+      <span class="badge bg-secondary">{{ discussion.subject_name }}</span>
+      {% endif %}
+    </div>
+    <div class="text-muted small">
+      Asked by <strong>{{ discussion.author_name }}</strong> • {{ discussion.created_at }}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-primary"><i class="fas fa-arrow-up"></i></button>
+    <button class="btn btn-sm btn-outline-primary"><i class="fas fa-arrow-down"></i></button>
+  </div>
+</div>
 
-<h4>Replies</h4>
+<div class="card mb-4">
+  <div class="card-body">
+    <p class="mb-0">{{ discussion.body }}</p>
+    {% if discussion.image_path %}
+    <div class="mt-3">
+      <img src="{{ url_for('discussions.serve_image', filename=discussion.image_path) }}" alt="Post image" class="img-fluid rounded" style="max-height: 420px;">
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<h4 class="mb-3">Replies</h4>
+
 {% if replies %}
-  <ul class="list-group mb-3">
+  <div class="row gy-3">
     {% for r in replies %}
-    <li class="list-group-item">
-      <strong>{{ r.author_name }}</strong>
-      <small class="text-muted">{{ r.created_at }}</small>
-      <p class="mb-0">{{ r.body }}</p>
-    </li>
+    <div class="col-12">
+      <div class="card{% if loop.first %} border-success border-2{% endif %}">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <div>
+              <strong>{{ r.author_name }}</strong>
+              <span class="text-muted small">• {{ r.created_at }}</span>
+            </div>
+            <div class="text-end">
+              <div class="small text-muted">Votes: 0</div>
+              {% if loop.first %}
+              <span class="badge bg-success">Top answer</span>
+              {% endif %}
+            </div>
+          </div>
+          <p class="mb-1">{{ r.body }}</p>
+          {% if r.image_path %}
+          <div class="mt-2">
+            <img src="{{ url_for('discussions.serve_image', filename=r.image_path) }}" alt="Reply image" class="img-fluid rounded" style="max-height: 320px;">
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
     {% endfor %}
-  </ul>
+  </div>
 {% else %}
-<p>No replies yet. Join the conversation!</p>
+  <div class="card border-info mb-4">
+    <div class="card-body">
+      <h5 class="card-title">No replies yet</h5>
+      <p class="card-text text-muted">Be the first to help — or let StudySphere AI suggest an answer.</p>
+      <button class="btn btn-outline-primary">Get AI suggestion</button>
+    </div>
+  </div>
 {% endif %}
 
-<h4>Add a reply</h4>
-<form method="post">
-  <div class="mb-3">
-    <textarea name="body" class="form-control" rows="3" required></textarea>
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title">Add a reply</h5>
+    <p class="text-muted mb-3">Share your knowledge or add helpful links and images.</p>
+    <form method="post" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label class="form-label">Your reply</label>
+        <textarea name="body" class="form-control" rows="4" id="replyBody" placeholder="Write your answer..." required></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Upload image (optional)</label>
+        <input type="file" name="image" class="form-control" accept="image/*">
+      </div>
+      <div class="mb-3">
+        <div class="d-flex flex-wrap gap-2">
+          {% for e in '😀 😊 👍 ❤️ 🔥 📚 💡 ✅ 🤔'.split() %}
+          <button type="button" class="btn btn-sm btn-outline-secondary emoji-btn" data-emoji="{{ e }}">{{ e }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Submit reply</button>
+    </form>
   </div>
-  <button type="submit" class="btn btn-primary">Reply</button>
-</form>
+</div>
+
+<script>
+document.querySelectorAll('.emoji-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var ta = document.getElementById('replyBody');
+    ta.value += btn.getAttribute('data-emoji');
+    ta.focus();
+  });
+});
+</script>
 {% endblock %}
 

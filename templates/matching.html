@@ -42,7 +42,7 @@
         <select name="subject" class="form-select form-select-lg">
           <option value="">— Show all (any topic) —</option>
           {% for s in subjects %}
-          <option value="{{ s }}" {% if selected_subject == s %}selected{% endif %}>{{ s }}</option>
+          <option value="{{ s }}" {% if selected_subject ==s %}selected{% endif %}>{{ s }}</option>
           {% endfor %}
         </select>
       </div>

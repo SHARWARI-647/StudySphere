@@ -96,5 +96,35 @@ def logout():
 @auth_bp.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", user=current_user)
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    # Basic platform stats
+    cur.execute("SELECT COUNT(*) FROM notes")
+    total_notes = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM discussions")
+    active_discussions = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM study_rooms")
+    rooms = cur.fetchone()[0]
+
+    cur.execute(
+        "SELECT points FROM user_stats WHERE user_id = %s",
+        (current_user.id,),
+    )
+    stats_row = cur.fetchone()
+    reputation = stats_row[0] if stats_row else 0
+
+    cur.close()
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        user=current_user,
+        total_notes=total_notes,
+        active_discussions=active_discussions,
+        upcoming_classes=rooms,
+        reputation=reputation,
+    )
 

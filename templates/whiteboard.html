@@ -1,101 +1,103 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="mb-0">🖊️ Collaborative Whiteboard</h2>
-  <a href="{{ url_for('pomodoro.rooms_home') }}" class="btn btn-outline-secondary">Back to Study Rooms</a>
-</div>
-<p class="text-muted small">Draw together: math solutions, diagrams, flowcharts. Save to load in your study room; refresh to see others’ updates.</p>
 
-<div class="card">
-  <div class="card-body">
-    <div class="btn-toolbar mb-2 gap-2 flex-wrap">
-      <button type="button" class="btn btn-outline-primary btn-sm" id="btnDraw" title="Draw">✏️ Draw</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" id="btnRect" title="Rectangle">▭ Rect</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" id="btnCircle" title="Circle">○ Circle</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" id="btnLine" title="Line">∕ Line</button>
-      <input type="color" id="colorPick" value="#000000" title="Color" class="form-control form-control-color" style="width:2.5rem;height:2rem;">
-      <button type="button" class="btn btn-outline-danger btn-sm" id="btnClear">Clear</button>
-      <button type="button" class="btn btn-success btn-sm" id="btnSave">Save</button>
-      <button type="button" class="btn btn-info btn-sm" id="btnLoad">Load</button>
-    </div>
-    <div class="border rounded overflow-hidden" style="background:#f8f9fa;">
-      <canvas id="canvas" width="900" height="500"></canvas>
-    </div>
-  </div>
+<h3>🖊️ Collaborative Whiteboard</h3>
+
+<div class="mb-3">
+    <button class="btn btn-primary btn-sm" id="draw">Draw</button>
+    <button class="btn btn-secondary btn-sm" id="rect">Rectangle</button>
+    <button class="btn btn-secondary btn-sm" id="circle">Circle</button>
+    <button class="btn btn-danger btn-sm" id="clear">Clear</button>
+    <button class="btn btn-success btn-sm" id="save">Save</button>
+    <button class="btn btn-info btn-sm" id="load">Load</button>
+    <input type="color" id="color" value="#000000">
 </div>
+
+<canvas id="board" width="900" height="500" style="border:1px solid #ccc"></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+
 <script>
-(function() {
-  var roomId = {{ room_id }};
-  var canvas = new fabric.Canvas('canvas', { isDrawingMode: false });
-  var mode = 'draw';
 
-  function setDraw() {
-    mode = 'draw';
+let roomId = {{room_id}};
+
+let canvas = new fabric.Canvas('board');
+canvas.isDrawingMode = true;
+
+let brush = canvas.freeDrawingBrush;
+brush.width = 2;
+
+document.getElementById("color").onchange = function(){
+    brush.color = this.value;
+}
+
+document.getElementById("draw").onclick = function(){
     canvas.isDrawingMode = true;
-    canvas.selection = false;
-    document.getElementById('btnDraw').classList.add('active');
-    document.getElementById('btnRect').classList.remove('active');
-    document.getElementById('btnCircle').classList.remove('active');
-    document.getElementById('btnLine').classList.remove('active');
-  }
-  function setSelect() {
-    mode = 'select';
+}
+
+document.getElementById("rect").onclick = function(){
     canvas.isDrawingMode = false;
-    canvas.selection = true;
-    document.querySelectorAll('#btnDraw,#btnRect,#btnCircle,#btnLine').forEach(function(b) { b.classList.remove('active'); });
-  }
 
-  canvas.freeDrawingBrush.color = document.getElementById('colorPick').value;
-  canvas.freeDrawingBrush.width = 2;
-  setDraw();
+    let rect = new fabric.Rect({
+        left:100,
+        top:100,
+        width:80,
+        height:60,
+        fill:document.getElementById("color").value
+    });
 
-  document.getElementById('btnDraw').onclick = setDraw;
-  document.getElementById('btnRect').onclick = function() {
-    setSelect();
-    document.getElementById('btnRect').classList.add('active');
-    var r = new fabric.Rect({ left: 100, top: 100, width: 80, height: 50, fill: document.getElementById('colorPick').value });
-    canvas.add(r);
-  };
-  document.getElementById('btnCircle').onclick = function() {
-    setSelect();
-    document.getElementById('btnCircle').classList.add('active');
-    var c = new fabric.Circle({ left: 100, top: 100, radius: 40, fill: document.getElementById('colorPick').value });
-    canvas.add(c);
-  };
-  document.getElementById('btnLine').onclick = function() {
-    setSelect();
-    document.getElementById('btnLine').classList.add('active');
-    var l = new fabric.Line([50, 50, 200, 200], { stroke: document.getElementById('colorPick').value, strokeWidth: 2 });
-    canvas.add(l);
-  };
-  document.getElementById('colorPick').oninput = function() {
-    canvas.freeDrawingBrush.color = this.value;
-  };
-  document.getElementById('btnClear').onclick = function() {
-    if (confirm('Clear the whole whiteboard?')) canvas.clear();
-  };
-  document.getElementById('btnSave').onclick = function() {
-    var data = canvas.toJSON(['selectable', 'evented']);
-    fetch('{{ url_for("whiteboard.save_state") }}', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ room_id: roomId, data: data })
-    }).then(function() { alert('Saved.'); }).catch(function() { alert('Save failed.'); });
-  };
-  document.getElementById('btnLoad').onclick = function() {
-    fetch('{{ url_for("whiteboard.get_state") }}?room=' + roomId)
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (data && data.objects) {
-          canvas.loadFromJSON(data, function() { canvas.renderAll(); });
-          alert('Loaded.');
-        } else {
-          alert('Nothing saved for this room yet.');
+    canvas.add(rect);
+}
+
+document.getElementById("circle").onclick = function(){
+
+    canvas.isDrawingMode=false;
+
+    let circle = new fabric.Circle({
+        left:150,
+        top:150,
+        radius:40,
+        fill:document.getElementById("color").value
+    });
+
+    canvas.add(circle);
+}
+
+document.getElementById("clear").onclick=function(){
+    if(confirm("Clear board?")){
+        canvas.clear();
+    }
+}
+
+document.getElementById("save").onclick=function(){
+
+    fetch("/whiteboard/state",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            room_id:roomId,
+            data:canvas.toJSON()
+        })
+    })
+    .then(r=>r.json())
+    .then(()=>alert("Saved"))
+}
+
+document.getElementById("load").onclick=function(){
+
+    fetch("/whiteboard/state?room="+roomId)
+    .then(r=>r.json())
+    .then(data=>{
+        if(data.objects){
+            canvas.loadFromJSON(data,function(){
+                canvas.renderAll();
+            })
         }
-      }).catch(function() { alert('Load failed.'); });
-  });
-})();
+    })
+}
+
 </script>
+
 {% endblock %}

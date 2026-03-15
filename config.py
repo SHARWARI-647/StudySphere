@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 class Config:
@@ -14,13 +17,17 @@ class Config:
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
     NOTES_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "notes")
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB
+    DISCUSSIONS_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "discussions")
+    GROUPS_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "groups")
+
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB
 
     ALLOWED_NOTE_EXTENSIONS = {"pdf", "doc", "docx", "ppt", "pptx", "zip"}
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
 
-    # Optional: set OPENAI_API_KEY in env for better AI (summaries, quiz, guidance, roadmap)
-    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+    # OpenAI API key
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-
+    
+# Create config object
 config = Config()

@@ -1,37 +1,275 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-10">
-    <div class="glass-panel p-4 p-md-5 mb-4">
-      <div class="row align-items-center">
-        <div class="col-md-7">
-          <div class="hero-pill mb-2">
-            <span class="ai-chip"></span>
-            <span>AI notes · smart quizzes · focus rooms</span>
-          </div>
-          <h1 class="mb-3 hero-gradient-text">Peer-to-peer learning, supercharged by AI.</h1>
-          <p class="lead text-muted">
-            Summarize notes, generate practice quizzes, and stay on track with Pomodoro rooms — while collaborating with real students on doubts, notes, and study groups.
-          </p>
-          <div class="mt-3">
-            <a href="{{ url_for('auth.register') }}" class="btn btn-ss-primary btn-lg me-2">Get Started</a>
-            <a href="{{ url_for('auth.login') }}" class="btn btn-ss-outline btn-lg">Login</a>
-          </div>
-        </div>
-        <div class="col-md-5 mt-4 mt-md-0">
-          <div class="card-ss highlight p-3">
-            <div class="section-label mb-2">AI features</div>
-            <ul class="list-unstyled mb-0 small text-muted">
-              <li class="mb-2">• One-click <strong>AI summaries</strong> for uploaded notes</li>
-              <li class="mb-2">• Auto-generated <strong>practice quizzes</strong> from your material</li>
-              <li class="mb-2">• Reputation-based <strong>smart student matching</strong></li>
-              <li>• Virtual <strong>Pomodoro study rooms</strong> for deep focus</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudySphere - AI Powered Peer Learning Platform</title>
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Custom Styles -->
+<style>
+  /* Body & Fonts */
+  body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #d6edda 0%, #8396bb 100%);
+      color: #0e0e0e;
+  }
 
+  /* Navbar */
+  .navbar {
+      background: rgba(3, 1, 35, 0.7);
+      backdrop-filter: blur(10px);
+  }
+  .navbar-brand i {
+      color: #e2e5eb;
+  }
+  .nav-link {
+      transition: 0.3s;
+  }
+  .nav-link:hover {
+      color: #19b829 !important;
+  }
+
+  /* Hero Section */
+  .hero-section {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+  }
+  .glass-panel {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      color: #373541;
+  }
+  .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.15);
+      padding: 0.3rem 0.8rem;
+      border-radius: 50px;
+      backdrop-filter: blur(8px);
+  }
+  .ai-chip {
+      width: 8px;
+      height: 8px;
+      background: #4b3d07;
+      border-radius: 50%;
+      display: inline-block;
+  }
+  .hero-gradient-text {
+      background: linear-gradient(90deg, #857cb0, #00030a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+  }
+  .btn-ss-primary {
+      background: linear-gradient(45deg, #4d6905, #ff6a00);
+      border: none;
+      color: #000;
+      font-weight: 600;
+      transition: 0.3s;
+  }
+  .btn-ss-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(154, 154, 19, 0.5);
+  }
+  .btn-ss-outline {
+      border: 2px solid #fff;
+      color: #fff;
+      transition: 0.3s;
+  }
+  .btn-ss-outline:hover {
+      background: rgba(255,255,255,0.2);
+      color: #675f30;
+      transform: scale(1.05);
+  }
+
+  /* Feature Cards */
+  .feature-card {
+      background: rgba(72, 67, 158, 0.05);
+      border: 1px solid rgba(244, 235, 235, 0.2);
+      border-radius: 20px;
+      transition: 0.3s;
+  }
+  .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+  .feature-card i {
+      color: #6f6f08;
+  }
+
+  /* About Section */
+  #about h2 {
+      color: #054815;
+  }
+  #about li {
+      margin-bottom: 0.5rem;
+  }
+
+  /* Footer */
+  footer {
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(10px);
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+      .hero-gradient-text {
+          font-size: 1.8rem;
+      }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fas fa-graduation-cap"></i> StudySphere</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                <li class="nav-item"><a class="btn btn-ss-primary me-2" href="{{ url_for('auth.register') }}">Register</a></li>
+                <li class="nav-item"><a class="btn btn-ss-outline" href="{{ url_for('auth.login') }}">Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="glass-panel p-4 p-md-5 mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <div class="hero-pill mb-2">
+                                <span class="ai-chip"></span>
+                                <span>AI notes · smart quizzes · focus rooms</span>
+                            </div>
+                            <h1 class="mb-3 hero-gradient-text">
+                                Peer-to-peer learning, supercharged by AI.
+                            </h1>
+                            <p class="lead text-light">
+                                Summarize notes, generate practice quizzes, and stay on track with Pomodoro rooms — while collaborating with real students on doubts, notes, and study groups.
+                            </p>
+                            <div class="mt-3">
+                                <a href="{{ url_for('auth.register') }}" class="btn btn-ss-primary btn-lg me-2">Get Started</a>
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-ss-outline btn-lg">Login</a>
+                            </div>
+                        </div>
+                        <div class="col-md-5 mt-4 mt-md-0">
+                            <div class="card-ss highlight p-3 text-dark bg-white bg-opacity-10 rounded">
+                                <div class="section-label mb-2 fw-bold">AI features</div>
+                                <ul class="list-unstyled mb-0 small">
+                                    <li class="mb-2">• One-click <strong>AI summaries</strong> for uploaded notes</li>
+                                    <li class="mb-2">• Auto-generated <strong>practice quizzes</strong> from your material</li>
+                                    <li class="mb-2">• Reputation-based <strong>smart student matching</strong></li>
+                                    <li>• Virtual <strong>Pomodoro study rooms</strong> for deep focus</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div> <!-- row -->
+                </div> <!-- glass-panel -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 hero-gradient-text">Powerful Features</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <i class="fas fa-question-circle fa-3x mb-3"></i>
+                    <h5 class="card-title mb-2">Ask & Solve Doubts</h5>
+                    <p class="card-text">Get instant help from peers. Upload images, get upvotes on answers.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <i class="fas fa-file-alt fa-3x mb-3"></i>
+                    <h5 class="card-title mb-2">AI Notes Summarizer</h5>
+                    <p class="card-text">Upload notes and get AI-generated summaries automatically.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <i class="fas fa-brain fa-3x mb-3"></i>
+                    <h5 class="card-title mb-2">Auto Quiz Generator</h5>
+                    <p class="card-text">Convert notes into interactive quizzes for better learning.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <i class="fas fa-clock fa-3x mb-3"></i>
+                    <h5 class="card-title mb-2">Virtual Study Rooms</h5>
+                    <p class="card-text">Join study groups with Pomodoro timers and real-time chat.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <i class="fas fa-coins fa-3x mb-3"></i>
+                    <h5 class="card-title mb-2">Knowledge Coins</h5>
+                    <p class="card-text">Earn coins for helping others, redeem for premium features.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <i class="fas fa-code fa-3x mb-3"></i>
+                    <h5 class="card-title mb-2">Notes Sharing</h5>
+                    <p class="card-text">Share and discuss notes snippets with proper explaination.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <h2>Why StudySphere?</h2>
+                <p>StudySphere revolutionizes peer learning by combining AI technology with collaborative features. Students can ask doubts, share notes, join study groups, and earn rewards while learning.</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Peer-to-peer doubt solving</li>
+                    <li><i class="fas fa-check text-success me-2"></i>AI-powered note summarization</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Interactive quiz generation</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Virtual study rooms</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Knowledge coins system</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Group discussions</li>
+                </ul>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4">
+    <div class="container text-center text-light">
+        <p class="mb-1">&copy; 2026 StudySphere. All rights reserved.</p>
+        <p>Empowering Engineering Students Through Peer Learning</p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

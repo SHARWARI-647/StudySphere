@@ -5,9 +5,15 @@
 <p>{{ doubt.body }}</p>
 
 <div class="card bg-light mb-3">
-  <div class="card-header d-flex justify-content-between align-items-center">
+  <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
     <span><i class="fas fa-robot"></i> AI Doubt Solver</span>
-    <button type="button" class="btn btn-sm btn-outline-primary" id="aiHintBtn">Get instant hint & explanation</button>
+    <span>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="aiHintBtn">Get hint & explanation</button>
+      <button type="button" class="btn btn-sm btn-outline-success" id="aiAnswerBtn">Get AI solution</button>
+      <form method="post" action="{{ url_for('doubts.post_ai_answer', doubt_id=doubt.id) }}" class="d-inline" id="postAiAnswerForm">
+        <button type="submit" class="btn btn-sm btn-success">Post AI answer as reply</button>
+      </form>
+    </span>
   </div>
   <div class="card-body" id="aiHintContent" style="display:none;">
     <div id="aiHintLoading" class="text-muted">Loading...</div>
@@ -16,6 +22,10 @@
       <div class="mb-2"><strong>Step-by-step:</strong><div id="aiExplanation" class="mt-1"></div></div>
       <div id="aiRefs" class="small"></div>
     </div>
+  </div>
+  <div class="card-body border-top" id="aiAnswerContent" style="display:none;">
+    <strong>AI solution:</strong>
+    <div id="aiAnswerText" class="mt-1"></div>
   </div>
 </div>
 <script>
@@ -52,6 +62,20 @@ document.getElementById('aiHintBtn').addEventListener('click', function() {
       loading.textContent = 'Could not load AI hint. Try again.';
       loading.style.display = 'block';
       result.style.display = 'none';
+    });
+});
+document.getElementById('aiAnswerBtn').addEventListener('click', function() {
+  var content = document.getElementById('aiAnswerContent');
+  content.style.display = 'block';
+  var el = document.getElementById('aiAnswerText');
+  el.innerHTML = 'Loading AI solution...';
+  fetch('{{ url_for("doubts.doubt_ai_answer", doubt_id=doubt.id) }}')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      el.innerHTML = (data.answer || '').replace(/\n/g, '<br>');
+    })
+    .catch(function() {
+      el.textContent = 'Could not load. Try again.';
     });
 });
 </script>

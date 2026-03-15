@@ -1,50 +1,115 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2>Discussion Forum</h2>
-  <form class="d-flex" method="get">
-    <input class="form-control me-2" type="search" name="q" placeholder="Search discussions" value="{{ request.args.q }}">
-    <button class="btn btn-outline-primary" type="submit">Search</button>
+<div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2">
+      <h2 class="mb-0">Discussion Forum</h2>
+      <span class="badge bg-primary">{{ discussions|length }}</span>
+    </div>
+    <p class="text-muted mb-0">Browse peer questions, share your knowledge, or ask something new.</p>
+  </div>
+
+  <form class="d-flex gap-2" method="get">
+    <div class="input-group">
+      <span class="input-group-text" id="search-addon"><i class="fas fa-search"></i></span>
+      <input class="form-control" type="search" name="q" placeholder="Search discussions" value="{{ request.args.q }}" aria-label="Search discussions">
+    </div>
+    <button class="btn btn-primary" type="submit">Search</button>
   </form>
 </div>
 
-<div class="row">
-  <div class="col-md-7">
+<div class="row g-4">
+  <div class="col-lg-7">
     {% if discussions %}
-    <div class="list-group">
+    <div class="row g-3">
       {% for d in discussions %}
-      <a href="{{ url_for('discussions.discussion_detail', discussion_id=d.id) }}" class="list-group-item list-group-item-action">
-        <div class="d-flex w-100 justify-content-between">
-          <h5 class="mb-1">{{ d.title }}</h5>
-          <small>{{ d.created_at }}</small>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <a href="{{ url_for('discussions.discussion_detail', discussion_id=d.id) }}" class="h5 d-block text-decoration-none text-dark">{{ d.title }}</a>
+                <div class="mt-1">
+                  {% if d.subject_name %}
+                  <span class="badge bg-secondary me-1">{{ d.subject_name }}</span>
+                  {% endif %}
+                  <span class="text-muted small">Asked by {{ d.author_name }}</span>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="text-muted small">{{ d.created_at }}</div>
+                <div class="mt-2">
+                  <span class="badge bg-success">0 answers</span>
+                </div>
+              </div>
+            </div>
+            <p class="mb-0 text-muted text-truncate">{{ d.body }}</p>
+          </div>
+          <div class="card-footer bg-white border-top">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-arrow-up"></i></button>
+                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-arrow-down"></i></button>
+                <span class="small text-muted">0 votes</span>
+              </div>
+              <a href="{{ url_for('discussions.discussion_detail', discussion_id=d.id) }}" class="btn btn-sm btn-primary">View Discussion</a>
+            </div>
+          </div>
         </div>
-        <p class="mb-1 text-truncate">{{ d.body }}</p>
-        <small>By {{ d.author_name }}{% if d.subject_name %} • {{ d.subject_name }}{% endif %}</small>
-      </a>
+      </div>
       {% endfor %}
     </div>
     {% else %}
-    <p>No discussions yet.</p>
+    <div class="card">
+      <div class="card-body">
+        <p class="mb-0">No discussions yet. Start one using the panel on the right.</p>
+      </div>
+    </div>
     {% endif %}
   </div>
-  <div class="col-md-5">
-    <h4>Start a discussion</h4>
-    <form method="post">
-      <div class="mb-3">
-        <label class="form-label">Title</label>
-        <input type="text" name="title" class="form-control" required>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Start a new discussion</h5>
+        <p class="text-muted">Ask a question and let the community help you learn.</p>
+        <form method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. How do I center a div in CSS?" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-control" placeholder="e.g. Web Development">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea name="body" class="form-control" rows="4" id="discBody" placeholder="Explain your question with details..." required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Add an image (optional)</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for e in '😀 😊 👍 ❤️ 🔥 📚 ✏️ 🎯 💡 ✅ ❌ 🤔 📌'.split() %}
+            <button type="button" class="btn btn-sm btn-outline-secondary emoji-btn" data-emoji="{{ e }}">{{ e }}</button>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Post discussion</button>
+        </form>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Subject</label>
-        <input type="text" name="subject" class="form-control">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Message</label>
-        <textarea name="body" class="form-control" rows="4" required></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary">Post Discussion</button>
-    </form>
+    </div>
   </div>
 </div>
+
+<script>
+document.querySelectorAll('.emoji-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var ta = document.getElementById('discBody');
+    ta.value += this.getAttribute('data-emoji');
+    ta.focus();
+  });
+});
+</script>
 {% endblock %}
 
